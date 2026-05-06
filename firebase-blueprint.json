@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "CompanySettings": {
+      "title": "Company Settings",
+      "description": "Global company configuration for PDFs and UI",
+      "type": "object",
+      "properties": {
+        "logo": { "type": "string" },
+        "companyName": { "type": "string" },
+        "legalForm": { "type": "string" },
+        "address": { "type": "string" },
+        "unitName": { "type": "string" },
+        "rc": { "type": "string" },
+        "nif": { "type": "string" },
+        "nis": { "type": "string" },
+        "tin": { "type": "string" },
+        "phone": { "type": "string" },
+        "fax": { "type": "string" },
+        "updatedAt": { "type": "number" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["companyName"]
+    },
+    "PurchaseRequest": {
+      "title": "Purchase Request",
+      "description": "A single purchase request document",
+      "type": "object",
+      "properties": {
+        "requestNumber": { "type": "string" },
+        "requestDate": { "type": "string" },
+        "requestTime": { "type": "string" },
+        "deliveryDate": { "type": "string" },
+        "deliveryLocation": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "supplierContact": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "unitName": { "type": "string" },
+        "globalPurpose": { "type": "string" },
+        "purchaseMotivation": { "type": "array" },
+        "status": { "type": "string", "enum": ["Brouillon", "Validée", "Imprimée", "Signée", "Envoyée", "En cours", "Achetée", "Clôturée", "Annulée"] },
+        "statusUpdatedAt": { "type": "number"},
+        "printDate": { "type": "number" },
+        "whatsappSendDate": { "type": "number" },
+        "signedDate": { "type": "number" },
+        "purchaseDate": { "type": "number" },
+        "responsiblePerson": { "type": "string" },
+        "comments": { "type": "string" },
+        "internalNotes": { "type": "string" },
+        "items": { "type": "array" },
+        "isLate": { "type": "boolean" },
+        "createdAt": { "type": "number" },
+        "createdBy": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["requestNumber", "status", "createdAt", "createdBy"]
+    },
+    "PurchaseRequestHistory": {
+      "title": "Purchase Request History",
+      "description": "Log of status changes and important modifications",
+      "type": "object",
+      "properties": {
+        "oldStatus": { "type": "string" },
+        "newStatus": { "type": "string" },
+        "changedAt": { "type": "number" },
+        "changedBy": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["changedAt", "changedBy"]
+    }
+  },
+  "firestore": {
+    "settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CompanySettings" },
+      "description": "Singleton config. ID should be 'global'."
+    },
+    "purchaseRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PurchaseRequest" },
+      "description": "The main purchase requests collection."
+    },
+    "purchaseRequests/{requestId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/PurchaseRequestHistory" },
+      "description": "Audit trails for each purchase request."
+    }
+  }
+}

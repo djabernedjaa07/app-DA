@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Basic auth check
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Very simple rules for internal app (since there's no complex multi-tenant setup per requirements)
+    // The instructions say: "L’application doit être pensée comme un outil autonome, géré depuis une seule interface"
+    // We will ensure user is verified. Since it is internal, any authenticated user can read/write.
+    
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && docId == 'global';
+    }
+    
+    match /purchaseRequests/{requestId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+      
+      match /history/{historyId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+    }
+
+    match /counters/{counterId} {
+      allow read, write: if isSignedIn();
+    }
+    
+    // Catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
